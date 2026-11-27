@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mete 3D Studio — Stok & Sipariş Yönetimi</title>
+    <title>Mete 3D Studio</title>
 
     <!-- Mobil / Uygulama Görünümü -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -791,6 +791,63 @@
         </div>
     </div>
 
+    <!-- ==== MODAL: SİPARİŞ DÜZENLE ==== -->
+    <div id="modal-edit-order" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-[58] p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200">
+            <div class="p-4 border-b bg-blue-600 text-white flex justify-between items-center rounded-t-xl">
+                <h3 class="font-bold flex items-center gap-2"><i class="ph-bold ph-pencil-simple"></i> Siparişi Düzenle</h3>
+                <button onclick="closeModal('modal-edit-order')" class="hover:text-rose-200"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <div class="p-5 flex-1 overflow-y-auto space-y-4">
+                <input type="hidden" id="eo-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Müşteri / Bayi</label>
+                        <select id="eo-dealer" class="w-full border rounded p-2 text-sm bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sipariş Tarihi</label>
+                        <input type="date" id="eo-date" class="w-full border rounded p-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teslimat Durumu</label>
+                        <select id="eo-status" onchange="onEditOrderStatusChange()" class="w-full border rounded p-2 text-sm bg-white">
+                            <option value="pending">Hazırlanıyor / Bekliyor</option>
+                            <option value="delivered">Teslim Edildi</option>
+                        </select>
+                    </div>
+                    <div id="eo-pay-wrap">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Ödeme Durumu</label>
+                        <select id="eo-pay-status" class="w-full border rounded p-2 text-sm bg-white">
+                            <option value="paid">Ödendi (Kasada)</option>
+                            <option value="pending">Ödeme Bekliyor (Alacak)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-3 bg-slate-50">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-slate-700 uppercase">Sipariş Kalemleri (Adet & Birim Fiyat)</span>
+                    </div>
+                    <div id="eo-items" class="space-y-2 mb-3"></div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-200">
+                        <select id="eo-add-prod" class="flex-1 border rounded p-2 text-xs bg-white"></select>
+                        <button type="button" onclick="addEditOrderItem()" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded text-xs font-semibold">+ Ürün Ekle</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-lg p-3">
+                    <span class="text-sm font-bold text-sky-900">Güncel Sipariş Toplamı:</span>
+                    <span class="text-xl font-bold text-sky-700" id="eo-total">0,00 ₺</span>
+                </div>
+            </div>
+            <div class="p-4 border-t bg-slate-50 rounded-b-xl flex justify-end gap-2">
+                <button onclick="closeModal('modal-edit-order')" class="px-4 py-2 rounded font-semibold text-sm text-slate-500 hover:bg-slate-200">İptal</button>
+                <button onclick="saveEditOrder()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded font-semibold text-sm shadow-sm">Değişiklikleri Kaydet</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==== MODAL: POS ==== -->
     <div id="modal-pos" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-2 sm:p-4">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl h-[85vh] md:h-[80vh] flex flex-col border border-slate-200">
@@ -876,7 +933,7 @@
         </div>
     </div>
 
-    <!-- ==== MODAL: DÜZENLE ==== -->
+    <!-- ==== MODAL: DÜZENLE (AKSESUAR / MÜŞTERİ) ==== -->
     <div id="modal-edit" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-md border border-slate-200">
             <div class="p-4 border-b bg-blue-50 flex justify-between items-center rounded-t-xl">
@@ -926,9 +983,10 @@
 
         let state = null;
         let dbRef = null;
-        let isCloudReady = false; // Bulut senkronizasyon kilidi
+        let isCloudReady = false;
         let currentRecipe = [];
         let posCart = [];
+        let editOrderItems = [];
         let currentHistoryCtx = null;
         let editTarget = null;
         let confirmAction = null;
@@ -1012,7 +1070,6 @@
             if (!state) return;
             try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
 
-            // GÜVENLİK KİLİDİ: Bulut henüz okunmadan ve veri boşsa buluta yazmayı engelle
             if (!dbRef || (!isCloudReady && !forceWrite)) return;
             if (!hasAnyData(state) && !forceWrite) return;
 
@@ -1041,7 +1098,6 @@
                         setSync('ok');
                         renderAll();
                     } else {
-                        // Bulutta doküman yoksa: Yerelde veri varsa buluta aktar, yoksa sadece bellekte başlat (buluta boş yazma!)
                         const local = localStorage.getItem(LS_KEY);
                         const parsedLocal = local ? normalizeState(JSON.parse(local)) : normalizeState(null);
                         state = parsedLocal;
@@ -1543,6 +1599,153 @@
             saveState(); renderAll(); closeModal('modal-gift'); closeModal('modal-pos');
         }
 
+        // ==== SİPARİŞ DÜZENLEME MODALI ====
+        function openEditOrderModal(oId) {
+            const o = state.orders.find(x => x.id === oId);
+            if (!o) return;
+            $('eo-id').value = o.id;
+            $('eo-dealer').innerHTML = state.dealers.map(d => `<option value="${d.id}" ${d.id === o.locId ? 'selected' : ''}>${esc(d.name)} (${esc(d.category)})</option>`).join('');
+            $('eo-date').value = (o.date || todayStr()).slice(0, 10);
+            $('eo-status').value = o.status || 'pending';
+            $('eo-pay-status').value = o.paymentStatus === 'paid' ? 'paid' : 'pending';
+            onEditOrderStatusChange();
+
+            editOrderItems = (o.items || []).map(it => ({
+                mId: it.mId,
+                qty: it.qty || 1,
+                unitPrice: it.unitPrice != null ? it.unitPrice : 0
+            }));
+
+            const prodSel = $('eo-add-prod');
+            prodSel.innerHTML = '<option value="">Listeye ürün ekle...</option>' +
+                [...state.models].sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+                .map(m => `<option value="${m.id}">${esc(m.name)} (${(m.price||0).toFixed(2)} ₺ - Stok: ${m.stock || 0})</option>`).join('');
+
+            renderEditOrderItems();
+            openModal('modal-edit-order');
+        }
+
+        function onEditOrderStatusChange() {
+            const st = $('eo-status').value;
+            $('eo-pay-wrap').classList.toggle('opacity-50', st !== 'delivered');
+        }
+
+        function renderEditOrderItems() {
+            let tot = 0;
+            $('eo-items').innerHTML = editOrderItems.map((it, idx) => {
+                const m = state.models.find(x => x.id === it.mId);
+                const lineTot = (it.qty || 0) * (it.unitPrice || 0);
+                tot += lineTot;
+                return `
+                <div class="bg-white p-2.5 rounded border border-slate-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                    <div class="font-semibold text-sm text-slate-800 flex-1 min-w-[140px] truncate">${esc(m ? m.name : 'Silinmiş Ürün')}</div>
+                    <div class="flex items-center gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400">Adet</label>
+                            <input type="number" min="1" value="${it.qty}" onchange="updateEditOrderItem(${idx}, 'qty', this.value)" class="w-16 border rounded p-1 text-center text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400">Birim Fiyat (₺)</label>
+                            <input type="number" step="0.01" min="0" value="${it.unitPrice}" onchange="updateEditOrderItem(${idx}, 'unitPrice', this.value)" class="w-24 border rounded p-1 text-right text-sm font-bold">
+                        </div>
+                        <div class="w-20 text-right">
+                            <label class="block text-[10px] text-slate-400">Tutar</label>
+                            <span class="text-xs font-bold text-sky-700">${lineTot.toFixed(2)} ₺</span>
+                        </div>
+                        <button type="button" onclick="removeEditOrderItem(${idx})" class="text-rose-500 hover:bg-rose-50 p-1.5 rounded font-bold text-xs mt-3" title="Satırı Sil">X</button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-center text-xs text-slate-400 py-3">Siparişte en az 1 ürün olmalıdır.</p>';
+            $('eo-total').innerText = fmt(tot);
+        }
+
+        function updateEditOrderItem(idx, field, val) {
+            if (!editOrderItems[idx]) return;
+            if (field === 'qty') editOrderItems[idx].qty = Math.max(1, parseInt(val) || 1);
+            if (field === 'unitPrice') editOrderItems[idx].unitPrice = Math.max(0, parseFloat(val) || 0);
+            renderEditOrderItems();
+        }
+
+        function removeEditOrderItem(idx) {
+            editOrderItems.splice(idx, 1);
+            renderEditOrderItems();
+        }
+
+        function addEditOrderItem() {
+            const mId = $('eo-add-prod').value;
+            if (!mId) return;
+            const m = state.models.find(x => x.id === mId);
+            if (!m) return;
+            const existing = editOrderItems.find(x => x.mId === mId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                editOrderItems.push({ mId, qty: 1, unitPrice: m.price || 0 });
+            }
+            $('eo-add-prod').value = '';
+            renderEditOrderItems();
+        }
+
+        function saveEditOrder() {
+            const oId = $('eo-id').value;
+            const o = state.orders.find(x => x.id === oId);
+            if (!o) return;
+            if (!editOrderItems.length) return alert('Siparişte en az 1 ürün bulunmalıdır.');
+
+            // 1. Yeni stok ihtiyacını hesapla ve eski stok iadesiyle karşılaştır
+            const oldDeducted = o.deducted || {};
+            const newNeeded = {};
+            editOrderItems.forEach(it => {
+                const m = state.models.find(x => x.id === it.mId);
+                if (m && (m.ptype || 'uretilen') !== 'hizmet') {
+                    newNeeded[it.mId] = (newNeeded[it.mId] || 0) + it.qty;
+                }
+            });
+
+            // Stok yeterlilik kontrolü (Mevcut stok + eski siparişteki adet >= yeni adet)
+            const stockErrors = [];
+            Object.entries(newNeeded).forEach(([mId, reqQty]) => {
+                const m = state.models.find(x => x.id === mId);
+                if (!m) return;
+                const available = (m.stock || 0) + (oldDeducted[mId] || 0);
+                if (reqQty > available) {
+                    stockErrors.push(`${m.name}: Maksimum ${available} adet girilebilir (Mevcut + Sipariş stoğu).`);
+                }
+            });
+            if (stockErrors.length) return alert('Stok Yetersiz:\n• ' + stockErrors.join('\n• '));
+
+            // 2. Eski stok düşümlerini geri iade et, yenilerini düş
+            Object.entries(oldDeducted).forEach(([mId, q]) => {
+                const m = state.models.find(x => x.id === mId);
+                if (m) m.stock = (m.stock || 0) + q;
+            });
+            Object.entries(newNeeded).forEach(([mId, q]) => {
+                const m = state.models.find(x => x.id === mId);
+                if (m) m.stock = Math.max(0, (m.stock || 0) - q);
+            });
+
+            // 3. Sipariş bilgilerini güncelle
+            const newTotal = editOrderItems.reduce((s, it) => s + (it.qty * it.unitPrice), 0);
+            const newStatus = $('eo-status').value;
+            const newPayStatus = newStatus === 'delivered' ? $('eo-pay-status').value : 'pending';
+            const dateVal = $('eo-date').value || todayStr();
+
+            o.locId = $('eo-dealer').value || o.locId;
+            o.date = new Date(dateVal + 'T12:00:00').toISOString();
+            o.items = editOrderItems.map(it => ({ mId: it.mId, qty: it.qty, unitPrice: it.unitPrice }));
+            o.total = newTotal;
+            o.deducted = newNeeded;
+            o.status = newStatus;
+            o.paymentStatus = newPayStatus;
+
+            if (newStatus === 'delivered' && !o.deliveryDate) o.deliveryDate = new Date().toISOString();
+            if (newStatus === 'pending') { o.deliveryDate = ''; o.paidDate = ''; }
+            if (newPayStatus === 'paid' && !o.paidDate) o.paidDate = new Date().toISOString();
+            if (newPayStatus === 'pending') o.paidDate = '';
+
+            saveState(); renderAll(); closeModal('modal-edit-order');
+        }
+
         // ==== TESLİMAT & TAHSİLAT ====
         function togglePayInput() {
             const t = document.querySelector('input[name="pay_type"]:checked').value;
@@ -1672,7 +1875,6 @@
                     <p class="text-lg font-bold leading-tight">${k.val}</p>
                 </div>`).join('');
 
-            // Grafik
             const months = [];
             for (let i = 5; i >= 0; i--) { const d = new Date(); d.setMonth(d.getMonth() - i); months.push({ y: d.getFullYear(), m: d.getMonth(), label: MONTHS[d.getMonth()].slice(0, 3) }); }
             const salesByMonth = months.map(mm => state.orders.filter(o => o.status === 'delivered' && o.paymentStatus === 'paid').reduce((s, o) => {
@@ -1686,7 +1888,6 @@
                     <span class="lbl">${months[i].label}</span>
                 </div>`).join('');
 
-            // Uyarılar
             const alerts = [];
             if (state.filament.totalGr < state.settings.lowFilament) alerts.push({ icon: 'ph-spinner-gap', txt: 'Filament stoğu azaldı: ' + fmtN(state.filament.totalGr) + ' gr', cls: 'bg-amber-50 border-amber-200 text-amber-800' });
             state.accessories.filter(a => a.qty < state.settings.lowAccessory).forEach(a => alerts.push({ icon: 'ph-link', txt: a.name + ' stoğu düşük: ' + a.qty + ' adet', cls: 'bg-amber-50 border-amber-200 text-amber-800' }));
@@ -1696,7 +1897,6 @@
             if (!alerts.length) alerts.push({ icon: 'ph-check-circle', txt: 'Stoklar ve tahsilatlar dengede.', cls: 'bg-emerald-50 border-emerald-200 text-emerald-800' });
             $('dash-alerts').innerHTML = alerts.map(a => `<div class="flex items-start gap-2 p-2.5 rounded-lg border text-xs font-semibold ${a.cls}"><i class="ph-fill ${a.icon} text-sm mt-0.5"></i><span>${a.txt}</span></div>`).join('');
 
-            // Kategori Özeti
             const catEntries = Object.entries(categoryStats());
             $('dash-cat-stats').innerHTML = catEntries.map(([cat, s]) => `
                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
@@ -1708,7 +1908,6 @@
                     <div class="flex justify-between text-xs text-slate-500 mt-1"><span>Satılan:</span><b class="text-sky-700">${fmtN(s.sold)}</b></div>
                 </div>`).join('') || '<p class="text-slate-400 text-sm col-span-full text-center py-3">Henüz ürün kaydı yok.</p>';
 
-            // Son Siparişler
             const recent = [...state.orders].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
             $('dash-orders').innerHTML = recent.map(o => {
                 const d = state.dealers.find(x => x.id === o.locId);
@@ -1720,7 +1919,6 @@
                 </div>`;
             }).join('') || '<p class="text-slate-400 text-sm text-center py-4">Henüz sipariş yok.</p>';
 
-            // Alacaklar
             const cari = state.orders.filter(o => o.status === 'delivered' && o.paymentStatus === 'pending');
             $('dash-cari').innerHTML = cari.slice(0, 5).map(o => {
                 const d = state.dealers.find(x => x.id === o.locId);
@@ -1765,7 +1963,6 @@
         }
 
         function renderProducts() {
-            // Kategori Özeti
             const groups = {};
             state.models.forEach(m => {
                 if ((m.ptype || 'uretilen') === 'hizmet') return;
@@ -1853,13 +2050,14 @@
                 <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
                     <div class="flex justify-between text-xs text-slate-500 mb-1"><span>${esc(d ? d.name : '?')}</span><span>${new Date(o.date).toLocaleDateString('tr-TR')}</span></div>
                     <div class="font-bold text-sm text-slate-800 mb-2">${esc(itms)}</div>
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-1 flex-wrap">
                         <span class="font-bold text-sky-700">${fmt(o.total)}</span>
                         <div class="flex gap-1">
                             ${o.status === 'pending'
                                 ? `<button onclick="promptDelivery('${o.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Teslim Et</button>`
                                 : `<button onclick="collectPayment('${o.id}')" class="bg-purple-600 hover:bg-purple-700 text-white px-2.5 py-1 rounded text-xs font-semibold">Tahsil Et</button>`}
-                            <button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">İptal</button>
+                            <button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-2 py-1 rounded text-xs font-bold">Düzenle</button>
+                            <button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-2 py-1 rounded text-xs font-bold">İptal</button>
                         </div>
                     </div>
                 </div>`;
@@ -1897,6 +2095,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <b class="text-purple-700 text-sm">${fmt(o.total)}</b>
+                        <button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">Düzenle</button>
                         <button onclick="collectPayment('${o.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-bold">Tahsil Et</button>
                     </div>
                 </div>`;
@@ -2011,7 +2210,7 @@
                     const d = state.dealers.find(x => x.id === o.locId);
                     const items = (o.items || []).map(i => { const m = state.models.find(x => x.id === i.mId); return i.qty + 'x ' + (m ? m.name : '?'); }).join(', ');
                     const st = o.status === 'pending' ? 'Bekliyor' : (o.paymentStatus === 'paid' ? 'Teslim / Ödendi' : 'Teslim / Alacak');
-                    return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2 font-medium">${esc(d ? d.name : '?')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
+                    return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2 font-medium">${esc(d ? d.name : '?')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold mr-1">Düzenle</button><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
                 }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Kayıt yok.</td></tr>';
             } else if (type === 'filament') {
                 $('hist-thead').innerHTML = '<tr><th class="p-2">Tarih</th><th class="p-2 text-right">Gram</th><th class="p-2 text-right">Tutar</th><th class="p-2 text-center">İşlem</th></tr>';
@@ -2052,7 +2251,7 @@
             $('hist-tbody').innerHTML = dOrds.map(o => {
                 const items = (o.items || []).map(i => { const m = state.models.find(x => x.id === i.mId); return i.qty + 'x ' + (m ? m.name : '?'); }).join(', ');
                 const st = o.status === 'pending' ? 'Bekliyor' : (o.paymentStatus === 'paid' ? 'Teslim / Ödendi' : 'Teslim / Alacak');
-                return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
+                return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold mr-1">Düzenle</button><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
             }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Sipariş yok.</td></tr>';
         }
 
