@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Mete 3D Studio</title>
+    <title>Mete 3D Studio — Stok & Sipariş Yönetimi</title>
 
     <!-- Mobil / Uygulama Görünümü -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -284,31 +284,60 @@
 
         <!-- ==== TAB 2: ÜRÜNLER & FİYATLAMA ==== -->
         <div id="tab-products" class="tab-content hidden flex-col h-full overflow-y-auto p-6">
-            <div class="flex justify-between items-end mb-6 flex-wrap gap-4">
+            <div class="flex justify-between items-end mb-5 flex-wrap gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Ürün Kataloğu ve Stok</h2>
-                    <p class="text-sm text-slate-500">Ürettiğiniz ürünler (reçeteli), dışarıdan aldığınız hazır ürünler ve hizmetler.</p>
+                    <h2 class="text-2xl font-bold text-slate-800">Ürün Kataloğu ve Özel Tasarım Arşivi</h2>
+                    <p class="text-sm text-slate-500">Hızlı dönen standart ürünleriniz ile tek seferlik özel tasarımlarınız ayrı tutulur.</p>
                 </div>
-                <div class="flex gap-2 items-center flex-wrap">
+                <div class="flex gap-2 items-center flex-wrap" id="prod-actions-bar">
                     <select id="inp-prod-cat-filter" onchange="renderProducts()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-sky-500 w-44">
                         <option value="">Tüm Kategoriler</option>
                     </select>
                     <input type="text" id="inp-prod-search" placeholder="Ürün ara..." oninput="renderProducts()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm w-44 outline-none focus:border-sky-500">
                     <button onclick="openProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm flex items-center gap-2">
-                        <i class="ph-bold ph-plus"></i> Yeni Ürün Ekle
+                        <i class="ph-bold ph-plus"></i> Yeni Standart Ürün
                     </button>
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
-                <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
-                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="ph-fill ph-packages text-emerald-500"></i> Kategori Bazlı Stok Özeti</h3>
-                    <span class="text-xs text-slate-400">Raftaki ürünlerin stok adedi ve satış değeri</span>
-                </div>
-                <div id="ui-cat-stock-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+            <!-- Alt Sekme Seçici: Standart Katalog vs Özel Tasarım Arşivi -->
+            <div class="flex gap-2 mb-6 border-b border-slate-200 pb-3 flex-wrap">
+                <button onclick="switchProductSubTab('standard')" id="subtab-prod-standard" class="px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-white flex items-center gap-2 transition">
+                    <i class="ph-bold ph-package"></i> Standart Katalog (Hızlı Ürünler)
+                    <span id="cnt-std-prod" class="text-xs bg-white/20 px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchProductSubTab('custom')" id="subtab-prod-custom" class="px-4 py-2 rounded-lg text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-amber-50 flex items-center gap-2 transition">
+                    <i class="ph-bold ph-sparkle text-amber-500"></i> Özel Tasarım Arşivi (Siparişe Özel)
+                    <span id="cnt-cst-prod" class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
+                </button>
             </div>
 
-            <div id="ui-products-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            <!-- GÖRÜNÜM 1: STANDART KATALOG -->
+            <div id="view-prod-standard">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+                    <div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="ph-fill ph-packages text-emerald-500"></i> Kategori Bazlı Stok Özeti</h3>
+                        <span class="text-xs text-slate-400">Raftaki ürünlerin stok adedi ve satış değeri</span>
+                    </div>
+                    <div id="ui-cat-stock-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                </div>
+
+                <div id="ui-products-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </div>
+
+            <!-- GÖRÜNÜM 2: ÖZEL TASARIM ARŞİVİ -->
+            <div id="view-prod-custom" class="hidden">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex justify-between items-center flex-wrap gap-3">
+                    <div class="text-xs text-amber-900">
+                        <b>Özel Tasarım Arşivi Nedir?</b> POS ekranından girdiğiniz özel siparişler (örneğin 350gr özel vazo) buraya otomatik reçete kartı olarak kaydedilir. Ana kataloğunuzu kalabalıklaştırmaz; tekrar istek geldiğinde tek tıkla siparişe aktarabilirsiniz.
+                    </div>
+                    <button onclick="openCustomArchiveModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm whitespace-nowrap">
+                        + Arşive Özel Tasarım Ekle
+                    </button>
+                </div>
+
+                <div id="ui-custom-designs-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </div>
         </div>
 
         <!-- ==== TAB 3: BAYİLER & MÜŞTERİLER ==== -->
@@ -619,7 +648,7 @@
             </div>
             <div class="p-5 flex flex-col gap-3">
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Aksesuar Adı (Örn: Anahtarlık Halkası, Mıknatıs)</label>
+                    <label class="block text-xs font-semibold mb-1">Aksesuar Adı (Örn: Anahtarlık Halkası, Mıknatıs, Switch)</label>
                     <input type="text" id="m-acc-name" class="w-full border rounded p-2 text-sm">
                 </div>
                 <div class="flex gap-3">
@@ -661,11 +690,11 @@
         </div>
     </div>
 
-    <!-- ==== MODAL: YENİ / DÜZENLE ÜRÜN ==== -->
+    <!-- ==== MODAL: YENİ / DÜZENLE STANDART ÜRÜN ==== -->
     <div id="modal-product" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-slate-200 flex flex-col">
             <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-xl">
-                <h3 class="font-bold text-lg text-slate-800" id="m-prod-title">Yeni Ürün Ekle</h3>
+                <h3 class="font-bold text-lg text-slate-800" id="m-prod-title">Yeni Standart Ürün Ekle</h3>
                 <button onclick="closeModal('modal-product')" class="text-slate-400 hover:text-rose-500"><i class="ph-bold ph-x text-xl"></i></button>
             </div>
             <div class="p-5 flex-1">
@@ -735,6 +764,50 @@
         </div>
     </div>
 
+    <!-- ==== MODAL: ÖZEL TASARIM ARŞİVİ EKLE / DÜZENLE ==== -->
+    <div id="modal-custom-archive" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-slate-200 flex flex-col">
+            <div class="p-4 border-b bg-amber-500 text-white flex justify-between items-center rounded-t-xl">
+                <h3 class="font-bold flex items-center gap-2" id="ca-title"><i class="ph-bold ph-sparkle"></i> Özel Tasarım Reçetesi</h3>
+                <button onclick="closeModal('modal-custom-archive')" class="hover:text-amber-100"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="ca-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tasarım / Model Adı</label>
+                    <input type="text" id="ca-name" placeholder="Örn: Özel Vazo (350gr), İsimli Kalemlik" class="w-full border rounded p-2 text-sm focus:border-amber-500 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Baskı Filament (Gram)</label>
+                        <input type="number" id="ca-fil" min="0" placeholder="Örn: 350" class="w-full border rounded p-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Varsayılan Satış Fiyatı (₺)</label>
+                        <input type="number" step="0.01" id="ca-price" min="0" placeholder="Örn: 450" class="w-full border-2 border-emerald-400 rounded p-2 text-sm font-bold text-center">
+                    </div>
+                </div>
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                    <label class="block text-xs font-semibold text-purple-800 mb-2">Reçete: Kullanılan Aksesuarlar</label>
+                    <div id="ca-acc-list" class="space-y-1.5 mb-2"></div>
+                    <div class="flex gap-2">
+                        <select id="ca-acc-sel" class="flex-1 border rounded p-1.5 text-xs bg-white"></select>
+                        <input type="number" id="ca-acc-qty" min="1" placeholder="Adet" class="w-16 border rounded p-1.5 text-xs text-center">
+                        <button type="button" onclick="addCaAcc()" class="bg-purple-600 text-white px-3 py-1 rounded text-xs font-semibold">Ekle</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Not / Baskı Ayarı (opsiyonel)</label>
+                    <input type="text" id="ca-note" placeholder="Örn: %15 doluluk, ağaç destek, 4 saat baskı" class="w-full border rounded p-2 text-sm">
+                </div>
+            </div>
+            <div class="p-4 border-t bg-slate-50 rounded-b-xl flex justify-end gap-2">
+                <button onclick="closeModal('modal-custom-archive')" class="px-4 py-2 rounded font-semibold text-sm text-slate-500 hover:bg-slate-200">İptal</button>
+                <button onclick="saveCustomArchive()" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded font-semibold text-sm">Arşive Kaydet</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==== MODAL: ÜRÜN STOK EKLE (ÜRETİM / ALIM) ==== -->
     <div id="modal-product-stock" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-md border border-slate-200">
@@ -754,6 +827,69 @@
             </div>
             <div class="p-4 border-t bg-slate-50 flex justify-end rounded-b-xl">
                 <button onclick="saveProductStock()" class="bg-emerald-600 text-white px-6 py-2 rounded font-semibold text-sm">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==== MODAL: ÖZEL 3D BASKI / TEK SEFERLİK İŞ (POS İÇİ) ==== -->
+    <div id="modal-custom-print" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-[56] p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-slate-200 flex flex-col">
+            <div class="p-4 border-b bg-amber-500 text-white flex justify-between items-center rounded-t-xl">
+                <h3 class="font-bold flex items-center gap-2"><i class="ph-bold ph-sparkle"></i> Özel 3D Baskı / Tek Seferlik İş</h3>
+                <button onclick="closeModal('modal-custom-print')" class="hover:text-amber-100"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <!-- Kayıtlı Özel Tasarımlardan Hızlı Yükleme -->
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                    <label class="block text-xs font-bold text-amber-900 mb-1"><i class="ph-bold ph-bookmarks"></i> Daha Önce Yapılan Özel Tasarımdan Seç (Opsiyonel)</label>
+                    <select id="cp-saved-select" onchange="loadSavedCustomDesign(this.value)" class="w-full border border-amber-300 rounded p-2 text-xs bg-white font-medium">
+                        <option value="">-- Yeni bir özel tasarım gireceğim --</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">İş / Baskı Adı</label>
+                        <input type="text" id="cp-name" placeholder="Örn: Özel Vazo (350gr), İsimli Stand" class="w-full border rounded p-2 text-sm focus:border-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Adet</label>
+                        <input type="number" id="cp-qty" min="1" value="1" oninput="updateCustomPrintSummary()" class="w-full border rounded p-2 text-sm text-center font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Birim Filament (Gram)</label>
+                        <input type="number" id="cp-fil" min="0" value="0" oninput="updateCustomPrintSummary()" placeholder="Örn: 350" class="w-full border rounded p-2 text-sm focus:border-amber-500 outline-none">
+                        <span class="text-[10px] text-slate-400" id="cp-fil-avail"></span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Birim Satış Fiyatı (₺)</label>
+                        <input type="number" step="0.01" id="cp-price" min="0" placeholder="Örn: 450" oninput="updateCustomPrintSummary()" class="w-full border-2 border-emerald-400 rounded p-2 text-sm font-bold text-center">
+                    </div>
+                </div>
+
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                    <label class="block text-xs font-semibold text-purple-800 mb-2">Kullanılan Aksesuarlar (Birim Başına)</label>
+                    <div id="cp-acc-list" class="space-y-1.5 mb-2"></div>
+                    <div class="flex gap-2">
+                        <select id="cp-acc-sel" class="flex-1 border rounded p-1.5 text-xs bg-white"></select>
+                        <input type="number" id="cp-acc-qty" min="1" placeholder="Adet" class="w-16 border rounded p-1.5 text-xs text-center">
+                        <button type="button" onclick="addCustomPrintAcc()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded text-xs font-semibold">Ekle</button>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                    <input type="checkbox" id="cp-save-archive" checked class="accent-amber-600 w-4 h-4">
+                    <span class="text-xs font-semibold text-slate-700">Bu reçeteyi <b>Özel Tasarım Arşivi</b>'ne kaydet (tekrar istenirse hazır gelsin)</span>
+                </label>
+
+                <div class="bg-slate-100 border border-slate-200 rounded-lg p-3 text-xs space-y-1" id="cp-cost-box"></div>
+            </div>
+            <div class="p-4 border-t bg-slate-50 rounded-b-xl flex justify-end gap-2">
+                <button onclick="closeModal('modal-custom-print')" class="px-4 py-2 rounded font-semibold text-sm text-slate-500 hover:bg-slate-200">İptal</button>
+                <button onclick="addCustomPrintToCart()" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded font-semibold text-sm shadow-sm">Sepete Ekle</button>
             </div>
         </div>
     </div>
@@ -871,9 +1007,14 @@
                     <div id="pos-products" class="flex-1 overflow-y-auto space-y-2"></div>
                 </div>
                 <div class="w-full md:w-1/2 flex flex-col p-3 md:p-4 min-h-0">
-                    <h4 class="font-bold text-sm text-slate-700 mb-2 border-b pb-2 flex items-center gap-2">Sepet
-                        <span id="pos-cart-count" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">0 adet</span>
-                    </h4>
+                    <div class="flex justify-between items-center mb-2 border-b pb-2 gap-2">
+                        <h4 class="font-bold text-sm text-slate-700 flex items-center gap-2">Sepet
+                            <span id="pos-cart-count" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">0 adet</span>
+                        </h4>
+                        <button type="button" onclick="openCustomPrintModal()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <i class="ph-bold ph-sparkle"></i> + Özel Baskı / Tasarım
+                        </button>
+                    </div>
                     <div id="pos-cart" class="flex-1 overflow-y-auto space-y-2 mb-4"></div>
                     <div class="bg-slate-100 p-4 rounded-lg border border-slate-200">
                         <div class="flex justify-between items-center font-bold text-lg text-slate-800 mb-3">
@@ -964,7 +1105,7 @@
 
     <script>
         // ============================================================
-        // METE 3D STUDIO — STOK & SİPARİŞ PRO (TEMİZ & GÜVENLİ SÜRÜM)
+        // METE 3D STUDIO — STOK & SİPARİŞ PRO (ÖZEL TASARIM ARŞİVLİ)
         // ============================================================
 
         const DEFAULT_FIREBASE = {
@@ -985,15 +1126,18 @@
         let dbRef = null;
         let isCloudReady = false;
         let currentRecipe = [];
+        let customPrintAcc = [];
+        let caAccList = [];
         let posCart = [];
         let editOrderItems = [];
         let currentHistoryCtx = null;
         let editTarget = null;
         let confirmAction = null;
         let currentYear = new Date().getFullYear();
+        let prodSubTab = 'standard';
 
         const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-        const PRODUCT_CATEGORIES = ["Anahtarlık","Aksesuar","Dekor","Tekstil","Bardak / Kupa","Hediyelik Eşya","Diğer"];
+        const PRODUCT_CATEGORIES = ["Anahtarlık","Oyuncak","Kitap","Aksesuar","Dekor","Diğer"];
 
         const $ = id => document.getElementById(id);
         const fmt = num => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(num || 0);
@@ -1008,6 +1152,7 @@
                 accessories: [],
                 accessoryLogs: [],
                 models: [],
+                customDesigns: [],
                 productStockLogs: [],
                 wasteLogs: [],
                 giftLogs: [],
@@ -1027,7 +1172,7 @@
             const s = (raw && typeof raw === 'object') ? raw : {};
             const st = { ...def, ...s };
             st.filament = { totalGr: 0, totalCost: 0, ...(s.filament || {}) };
-            ['filamentLogs','accessories','accessoryLogs','models','productStockLogs','wasteLogs','giftLogs','dealers','orders','transactions'].forEach(k => {
+            ['filamentLogs','accessories','accessoryLogs','models','customDesigns','productStockLogs','wasteLogs','giftLogs','dealers','orders','transactions'].forEach(k => {
                 if (!Array.isArray(st[k])) st[k] = [];
             });
             st.settings = { ...def.settings, ...(s.settings || {}) };
@@ -1040,12 +1185,19 @@
                    st.filamentLogs.length > 0 ||
                    st.accessories.length > 0 ||
                    st.models.length > 0 ||
+                   st.customDesigns.length > 0 ||
                    st.dealers.length > 0 ||
                    st.orders.length > 0 ||
                    st.transactions.length > 0;
         }
 
-        // --- Firebase Bağlantısı (Veri Kaybı Korumalı) ---
+        function getOrderItemLabel(it) {
+            if (it.isCustom) return it.customName || 'Özel Baskı';
+            const m = state.models.find(x => x.id === it.mId);
+            return m ? m.name : '?';
+        }
+
+        // --- Firebase Bağlantısı ---
         function getFbCfg() {
             try { const c = JSON.parse(localStorage.getItem(LS_FB)); if (c && c.apiKey) return c; } catch (e) {}
             return DEFAULT_FIREBASE;
@@ -1069,10 +1221,8 @@
         function saveState(forceWrite = false) {
             if (!state) return;
             try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
-
             if (!dbRef || (!isCloudReady && !forceWrite)) return;
             if (!hasAnyData(state) && !forceWrite) return;
-
             setSync('saving');
             dbRef.set(state).then(() => setSync('ok')).catch(() => setSync('off'));
         }
@@ -1101,11 +1251,8 @@
                         const local = localStorage.getItem(LS_KEY);
                         const parsedLocal = local ? normalizeState(JSON.parse(local)) : normalizeState(null);
                         state = parsedLocal;
-                        if (hasAnyData(state)) {
-                            saveState(true);
-                        } else {
-                            setSync('ok');
-                        }
+                        if (hasAnyData(state)) saveState(true);
+                        else setSync('ok');
                         renderAll();
                     }
                 }, err => {
@@ -1133,6 +1280,22 @@
             const btn = $('btn-' + tabId);
             if (btn) { btn.classList.add('bg-sky-600', 'text-white'); btn.classList.remove('hover:bg-slate-800'); }
             closeSidebar();
+        }
+
+        function switchProductSubTab(sub) {
+            prodSubTab = sub;
+            const isStd = sub === 'standard';
+            $('view-prod-standard').classList.toggle('hidden', !isStd);
+            $('view-prod-custom').classList.toggle('hidden', isStd);
+            $('inp-prod-cat-filter').classList.toggle('hidden', !isStd);
+
+            $('subtab-prod-standard').className = isStd
+                ? 'px-4 py-2 rounded-lg text-sm font-bold bg-slate-800 text-white flex items-center gap-2 transition'
+                : 'px-4 py-2 rounded-lg text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition';
+
+            $('subtab-prod-custom').className = !isStd
+                ? 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-600 text-white flex items-center gap-2 transition shadow-sm'
+                : 'px-4 py-2 rounded-lg text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:bg-amber-50 flex items-center gap-2 transition';
         }
 
         function openModal(id) { $(id).classList.replace('hidden', 'flex'); }
@@ -1214,6 +1377,7 @@
             state.accessories = state.accessories.filter(a => a.id !== id);
             state.accessoryLogs = state.accessoryLogs.filter(l => l.accId !== id);
             state.models.forEach(m => { m.recipe = (m.recipe || []).filter(r => r.id !== id); });
+            state.customDesigns.forEach(d => { d.recipe = (d.recipe || []).filter(r => r.id !== id); });
             saveState(); renderAll();
         }
 
@@ -1242,11 +1406,11 @@
             });
         }
 
-        // ==== ÜRÜNLER & REÇETE ====
+        // ==== STANDART ÜRÜNLER & REÇETE ====
         function openProductModal(prodId) {
             currentRecipe = [];
             $('m-prod-id').value = '';
-            $('m-prod-title').innerText = 'Yeni Ürün Ekle';
+            $('m-prod-title').innerText = 'Yeni Standart Ürün Ekle';
             $('m-prod-name').value = ''; $('m-prod-fil').value = ''; $('m-prod-price').value = ''; $('m-prod-price-simple').value = '';
             $('m-prod-target').value = state.settings.targetProfit || 35;
             $('m-prod-smart-info').innerHTML = 'Malzeme maliyetini ve hedef kârınıza göre önerilen satış fiyatını görmek için "Fiyat Öner" butonuna basın.';
@@ -1359,6 +1523,7 @@
         }
 
         function productCost(m) {
+            if (!m) return 0;
             if (m.ptype === 'hazir') return productAvgCost(m);
             if (m.ptype === 'hizmet') return 0;
             const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
@@ -1368,6 +1533,125 @@
                 if (a && a.qty > 0) c += (r.qty * (a.totalCost / a.qty));
             });
             return c;
+        }
+
+        function customDesignCost(cd) {
+            const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
+            let c = (cd.filGr || 0) * filAvg;
+            (cd.recipe || []).forEach(r => {
+                const a = state.accessories.find(x => x.id === r.id);
+                if (a && a.qty > 0) c += (r.qty * (a.totalCost / a.qty));
+            });
+            return c;
+        }
+
+        // ==== ÖZEL TASARIM ARŞİVİ İŞLEMLERİ ====
+        function upsertCustomArchive(name, filGr, price, recipe) {
+            const normName = name.trim().toLowerCase();
+            const existing = state.customDesigns.find(d => d.name.trim().toLowerCase() === normName);
+            if (existing) {
+                existing.filGr = filGr;
+                existing.price = price;
+                existing.recipe = (recipe || []).map(r => ({ ...r }));
+                existing.lastUsed = new Date().toISOString();
+                existing.orderCount = (existing.orderCount || 1) + 1;
+            } else {
+                state.customDesigns.push({
+                    id: 'CDS' + Date.now(),
+                    name: name.trim(),
+                    filGr: filGr || 0,
+                    price: price || 0,
+                    recipe: (recipe || []).map(r => ({ ...r })),
+                    note: '',
+                    orderCount: 1,
+                    createdAt: new Date().toISOString(),
+                    lastUsed: new Date().toISOString()
+                });
+            }
+        }
+
+        function openCustomArchiveModal(cdId) {
+            caAccList = [];
+            $('ca-id').value = '';
+            $('ca-title').innerHTML = '<i class="ph-bold ph-sparkle"></i> Arşive Özel Tasarım Ekle';
+            $('ca-name').value = '';
+            $('ca-fil').value = '';
+            $('ca-price').value = '';
+            $('ca-note').value = '';
+            $('ca-acc-qty').value = '';
+
+            if (cdId) {
+                const d = state.customDesigns.find(x => x.id === cdId);
+                if (d) {
+                    $('ca-id').value = d.id;
+                    $('ca-title').innerHTML = '<i class="ph-bold ph-pencil-simple"></i> Özel Tasarımı Düzenle';
+                    $('ca-name').value = d.name;
+                    $('ca-fil').value = d.filGr || 0;
+                    $('ca-price').value = d.price || 0;
+                    $('ca-note').value = d.note || '';
+                    caAccList = (d.recipe || []).map(r => ({ ...r }));
+                }
+            }
+
+            const sel = $('ca-acc-sel');
+            sel.innerHTML = '<option value="">Aksesuar seç...</option>' +
+                state.accessories.map(a => `<option value="${a.id}">${esc(a.name)} (Stok: ${a.qty})</option>`).join('');
+
+            renderCaAccList();
+            openModal('modal-custom-archive');
+        }
+
+        function addCaAcc() {
+            const id = $('ca-acc-sel').value;
+            const qty = parseInt($('ca-acc-qty').value) || 0;
+            if (!id || qty <= 0) return;
+            const acc = state.accessories.find(a => a.id === id);
+            if (!acc) return;
+            const ex = caAccList.find(x => x.id === id);
+            if (ex) ex.qty += qty;
+            else caAccList.push({ id, name: acc.name, qty });
+            $('ca-acc-sel').value = '';
+            $('ca-acc-qty').value = '';
+            renderCaAccList();
+        }
+
+        function renderCaAccList() {
+            $('ca-acc-list').innerHTML = caAccList.map((r, i) => `
+                <div class="flex justify-between items-center bg-white px-2 py-1 rounded border text-xs">
+                    <span>${r.qty}x ${esc(r.name)}</span>
+                    <button type="button" onclick="caAccList.splice(${i},1); renderCaAccList();" class="text-rose-500 font-bold px-1">X</button>
+                </div>
+            `).join('') || '<p class="text-[11px] text-slate-400">Reçetede aksesuar yok.</p>';
+        }
+
+        function saveCustomArchive() {
+            const id = $('ca-id').value;
+            const name = $('ca-name').value.trim();
+            const filGr = Math.max(0, parseFloat($('ca-fil').value) || 0);
+            const price = Math.max(0, parseFloat($('ca-price').value) || 0);
+            const note = $('ca-note').value.trim();
+            if (!name) return alert('Tasarım adı zorunludur.');
+
+            if (id) {
+                const d = state.customDesigns.find(x => x.id === id);
+                if (d) Object.assign(d, { name, filGr, price, recipe: caAccList.map(r => ({ ...r })), note });
+            } else {
+                state.customDesigns.push({
+                    id: 'CDS' + Date.now(), name, filGr, price, recipe: caAccList.map(r => ({ ...r })), note,
+                    orderCount: 0, createdAt: new Date().toISOString(), lastUsed: new Date().toISOString()
+                });
+            }
+            saveState(); renderAll(); closeModal('modal-custom-archive');
+        }
+
+        function deleteCustomArchive(id) {
+            state.customDesigns = state.customDesigns.filter(d => d.id !== id);
+            saveState(); renderAll();
+        }
+
+        function orderFromCustomArchive(cdId) {
+            openOrderModal();
+            openCustomPrintModal(cdId);
         }
 
         function openProductStockModal(prodId) {
@@ -1455,6 +1739,145 @@
             saveState(); renderAll();
         }
 
+        // ==== ÖZEL 3D BASKI / TEK SEFERLİK İŞ (POS) ====
+        function openCustomPrintModal(preselectId = '') {
+            customPrintAcc = [];
+            $('cp-name').value = '';
+            $('cp-qty').value = 1;
+            $('cp-fil').value = '';
+            $('cp-price').value = '';
+            $('cp-acc-qty').value = '';
+            $('cp-save-archive').checked = true;
+            $('cp-fil-avail').innerText = 'Mevcut filament: ' + fmtN(state.filament.totalGr) + ' gr';
+
+            const savedSel = $('cp-saved-select');
+            const sortedArchive = [...state.customDesigns].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+            savedSel.innerHTML = '<option value="">-- Yeni bir özel tasarım gireceğim --</option>' +
+                sortedArchive.map(d => `<option value="${d.id}">${esc(d.name)} (${d.filGr || 0} gr — ${(d.price || 0).toFixed(2)} ₺)</option>`).join('');
+
+            const sel = $('cp-acc-sel');
+            sel.innerHTML = '<option value="">Aksesuar seç...</option>' +
+                state.accessories.map(a => `<option value="${a.id}">${esc(a.name)} (Stok: ${a.qty})</option>`).join('');
+
+            if (preselectId) {
+                savedSel.value = preselectId;
+                loadSavedCustomDesign(preselectId);
+            } else {
+                renderCustomPrintAcc();
+                updateCustomPrintSummary();
+            }
+            openModal('modal-custom-print');
+        }
+
+        function loadSavedCustomDesign(cdId) {
+            if (!cdId) {
+                customPrintAcc = [];
+                $('cp-name').value = '';
+                $('cp-fil').value = '';
+                $('cp-price').value = '';
+                renderCustomPrintAcc();
+                updateCustomPrintSummary();
+                return;
+            }
+            const d = state.customDesigns.find(x => x.id === cdId);
+            if (!d) return;
+            $('cp-name').value = d.name;
+            $('cp-fil').value = d.filGr || 0;
+            $('cp-price').value = d.price || 0;
+            customPrintAcc = (d.recipe || []).map(r => ({ ...r }));
+            renderCustomPrintAcc();
+            updateCustomPrintSummary();
+        }
+
+        function addCustomPrintAcc() {
+            const id = $('cp-acc-sel').value;
+            const qty = parseInt($('cp-acc-qty').value) || 0;
+            if (!id || qty <= 0) return;
+            const acc = state.accessories.find(a => a.id === id);
+            if (!acc) return;
+            const existing = customPrintAcc.find(x => x.id === id);
+            if (existing) existing.qty += qty;
+            else customPrintAcc.push({ id, name: acc.name, qty });
+            $('cp-acc-sel').value = '';
+            $('cp-acc-qty').value = '';
+            renderCustomPrintAcc();
+            updateCustomPrintSummary();
+        }
+
+        function renderCustomPrintAcc() {
+            $('cp-acc-list').innerHTML = customPrintAcc.map((r, i) => `
+                <div class="flex justify-between items-center bg-white px-2 py-1 rounded border text-xs">
+                    <span>${r.qty}x ${esc(r.name)}</span>
+                    <button type="button" onclick="customPrintAcc.splice(${i},1); renderCustomPrintAcc(); updateCustomPrintSummary();" class="text-rose-500 font-bold px-1">X</button>
+                </div>
+            `).join('') || '<p class="text-[11px] text-slate-400">Aksesuar eklenmedi.</p>';
+        }
+
+        function updateCustomPrintSummary() {
+            const qty = Math.max(1, parseInt($('cp-qty').value) || 1);
+            const filGr = Math.max(0, parseFloat($('cp-fil').value) || 0);
+            const price = Math.max(0, parseFloat($('cp-price').value) || 0);
+            const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
+
+            let unitMatCost = filGr * filAvg;
+            customPrintAcc.forEach(r => {
+                const a = state.accessories.find(x => x.id === r.id);
+                if (a && a.qty > 0) unitMatCost += r.qty * (a.totalCost / a.qty);
+            });
+
+            const totFil = filGr * qty;
+            const totCost = unitMatCost * qty;
+            const totRev = price * qty;
+            const profit = totRev - totCost;
+
+            $('cp-cost-box').innerHTML = `
+                <div class="flex justify-between"><span>Toplam Harcanacak Filament:</span><b>${fmtN(totFil)} gr</b></div>
+                <div class="flex justify-between"><span>Tahmini Hammadde Maliyeti:</span><b>${fmt(totCost)}</b></div>
+                <div class="flex justify-between text-emerald-700 font-bold pt-1 border-t border-slate-200"><span>Toplam Satış / Net Kâr:</span><span>${fmt(totRev)} / ${fmt(profit)}</span></div>
+            `;
+        }
+
+        function addCustomPrintToCart() {
+            const name = $('cp-name').value.trim();
+            const qty = Math.max(1, parseInt($('cp-qty').value) || 1);
+            const filGr = Math.max(0, parseFloat($('cp-fil').value) || 0);
+            const price = parseFloat($('cp-price').value);
+            const shouldSaveArchive = $('cp-save-archive').checked;
+            if (!name) return alert('Lütfen iş / baskı adını yazın (Örn: Özel Vazo 350gr).');
+            if (!(price >= 0)) return alert('Geçerli bir satış fiyatı girin.');
+
+            const alreadyFil = posCart.filter(c => c.isCustom).reduce((s, c) => s + (c.filGr * c.qty), 0);
+            if ((filGr * qty) + alreadyFil > (state.filament.totalGr || 0)) {
+                return alert(`Filament stoğu yetersiz! Gereken: ${(filGr * qty) + alreadyFil} gr, Mevcut: ${state.filament.totalGr} gr`);
+            }
+
+            for (const r of customPrintAcc) {
+                const acc = state.accessories.find(a => a.id === r.id);
+                if (!acc) continue;
+                const alreadyAcc = posCart.filter(c => c.isCustom).reduce((s, c) => {
+                    const found = (c.recipe || []).find(x => x.id === r.id);
+                    return s + (found ? found.qty * c.qty : 0);
+                }, 0);
+                if ((r.qty * qty) + alreadyAcc > (acc.qty || 0)) {
+                    return alert(`${acc.name} stoğu yetersiz! Gereken: ${(r.qty * qty) + alreadyAcc} adet, Mevcut: ${acc.qty} adet`);
+                }
+            }
+
+            posCart.push({
+                isCustom: true,
+                customId: 'CST' + Date.now(),
+                customName: name,
+                qty,
+                unitPrice: price,
+                filGr,
+                recipe: customPrintAcc.map(r => ({ ...r })),
+                saveToArchive: shouldSaveArchive
+            });
+
+            renderCart();
+            closeModal('modal-custom-print');
+        }
+
         // ==== POS & SİPARİŞ ====
         function openOrderModal() {
             posCart = [];
@@ -1477,7 +1900,7 @@
             $('pos-products').innerHTML = list.map(m => {
                 const tracked = (m.ptype || 'uretilen') !== 'hizmet';
                 const st = m.stock || 0;
-                const q = (posCart.find(c => c.mId === m.id) || { qty: 0 }).qty;
+                const q = (posCart.find(c => !c.isCustom && c.mId === m.id) || { qty: 0 }).qty;
                 return `
                 <div class="bg-white p-2 rounded border shadow-sm flex justify-between items-center gap-2">
                     <div class="min-w-0">
@@ -1496,7 +1919,7 @@
         function posQtyChange(mId, delta) {
             const m = state.models.find(x => x.id === mId);
             if (!m) return;
-            const cur = (posCart.find(c => c.mId === mId) || { qty: 0 }).qty;
+            const cur = (posCart.find(c => !c.isCustom && c.mId === mId) || { qty: 0 }).qty;
             posQtyApply(m, cur + delta);
         }
 
@@ -1513,25 +1936,47 @@
                 alert('Stokta sadece ' + (m.stock || 0) + ' adet var.');
                 nq = Math.max(0, m.stock || 0);
             }
-            const idx = posCart.findIndex(c => c.mId === m.id);
+            const idx = posCart.findIndex(c => !c.isCustom && c.mId === m.id);
             if (nq <= 0) { if (idx > -1) posCart.splice(idx, 1); }
             else if (idx > -1) { posCart[idx].qty = nq; }
             else posCart.push({ mId: m.id, qty: nq, unitPrice: m.price || 0 });
             renderCart(); renderPosProducts();
         }
 
-        function posPriceSet(mId, val) {
-            const idx = posCart.findIndex(c => c.mId === mId);
-            if (idx > -1) { posCart[idx].unitPrice = parseFloat(val) || 0; renderCart(); }
+        function posCartPriceSet(idx, val) {
+            if (posCart[idx]) { posCart[idx].unitPrice = parseFloat(val) || 0; renderCart(); }
+        }
+
+        function posCartRemove(idx) {
+            posCart.splice(idx, 1);
+            renderCart(); renderPosProducts();
         }
 
         function renderCart() {
             let tot = 0, cnt = 0;
-            $('pos-cart').innerHTML = posCart.map(c => {
-                const m = state.models.find(x => x.id === c.mId);
-                if (!m) return '';
+            $('pos-cart').innerHTML = posCart.map((c, idx) => {
                 const lineTot = c.unitPrice * c.qty;
                 tot += lineTot; cnt += c.qty;
+                if (c.isCustom) {
+                    const matSub = `${c.filGr > 0 ? (c.filGr * c.qty) + 'gr fil.' : ''}${(c.recipe && c.recipe.length) ? ' + ' + c.recipe.length + ' aks.' : ''}`;
+                    return `
+                    <div class="flex justify-between items-center text-sm border-b py-2 gap-2 bg-amber-50/70 px-2 rounded">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded">ÖZEL</span>
+                                <span class="font-bold text-slate-800">${c.qty}x ${esc(c.customName)}</span>
+                            </div>
+                            <div class="text-[10px] text-slate-500">${esc(matSub)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" step="0.01" min="0" value="${c.unitPrice}" onchange="posCartPriceSet(${idx}, this.value)" class="w-20 border rounded p-1 text-right text-xs bg-white">
+                            <span class="font-semibold w-20 text-right">${lineTot.toFixed(2)} ₺</span>
+                            <button onclick="posCartRemove(${idx})" class="text-rose-500 font-bold px-1">X</button>
+                        </div>
+                    </div>`;
+                }
+                const m = state.models.find(x => x.id === c.mId);
+                if (!m) return '';
                 return `
                 <div class="flex justify-between items-center text-sm border-b py-2 gap-2">
                     <div class="flex items-center gap-2 min-w-0">
@@ -1539,9 +1984,9 @@
                         <span class="font-medium truncate">${esc(m.name)}</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input type="number" step="0.01" min="0" value="${c.unitPrice}" onchange="posPriceSet('${m.id}', this.value)" class="w-20 border rounded p-1 text-right text-xs">
+                        <input type="number" step="0.01" min="0" value="${c.unitPrice}" onchange="posCartPriceSet(${idx}, this.value)" class="w-20 border rounded p-1 text-right text-xs">
                         <span class="font-semibold w-20 text-right">${lineTot.toFixed(2)} ₺</span>
-                        <button onclick="posQtyApply(state.models.find(x=>x.id==='${m.id}'), 0)" class="text-rose-500 font-bold px-1">X</button>
+                        <button onclick="posCartRemove(${idx})" class="text-rose-500 font-bold px-1">X</button>
                     </div>
                 </div>`;
             }).join('') || '<p class="text-center text-slate-400 text-sm py-4">Sepet boş.</p>';
@@ -1556,10 +2001,42 @@
 
             let tot = 0;
             const deducted = {};
+            const customDeducted = { filGr: 0, filCost: 0, acc: [] };
+            const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
+
             const items = posCart.map(c => {
-                const m = state.models.find(x => x.id === c.mId);
                 tot += c.unitPrice * c.qty;
-                if ((m.ptype || 'uretilen') !== 'hizmet') {
+                if (c.isCustom) {
+                    if (c.saveToArchive) {
+                        upsertCustomArchive(c.customName, c.filGr, c.unitPrice, c.recipe);
+                    }
+                    const usedFil = (c.filGr || 0) * c.qty;
+                    const usedFilCost = usedFil * filAvg;
+                    if (usedFil > 0) {
+                        state.filament.totalGr = Math.max(0, state.filament.totalGr - usedFil);
+                        state.filament.totalCost = Math.max(0, state.filament.totalCost - usedFilCost);
+                        customDeducted.filGr += usedFil;
+                        customDeducted.filCost += usedFilCost;
+                    }
+                    let unitAccCost = 0;
+                    (c.recipe || []).forEach(r => {
+                        const acc = state.accessories.find(a => a.id === r.id);
+                        const need = (r.qty || 0) * c.qty;
+                        if (acc && need > 0) {
+                            const accAvg = acc.qty > 0 ? (acc.totalCost / acc.qty) : 0;
+                            const cCost = need * accAvg;
+                            acc.qty = Math.max(0, acc.qty - need);
+                            acc.totalCost = Math.max(0, acc.totalCost - cCost);
+                            unitAccCost += (r.qty * accAvg);
+                            customDeducted.acc.push({ id: r.id, name: r.name, qty: need, cost: cCost });
+                        }
+                    });
+                    const unitCost = ((c.filGr || 0) * filAvg) + unitAccCost;
+                    return { isCustom: true, customName: c.customName, qty: c.qty, unitPrice: c.unitPrice, filGr: c.filGr || 0, unitCost };
+                }
+
+                const m = state.models.find(x => x.id === c.mId);
+                if (m && (m.ptype || 'uretilen') !== 'hizmet') {
                     m.stock = Math.max(0, (m.stock || 0) - c.qty);
                     deducted[c.mId] = (deducted[c.mId] || 0) + c.qty;
                 }
@@ -1570,7 +2047,7 @@
                 id: 'ORD' + Date.now(), locId, items, total: tot,
                 status: 'pending', date: new Date().toISOString(),
                 deliveryDate: '', paymentStatus: 'pending', dueDate: '', paidDate: '',
-                deducted, stockDeducted: true
+                deducted, customDeducted, stockDeducted: true
             });
             posCart = [];
             saveState(); renderAll(); closeModal('modal-pos');
@@ -1579,9 +2056,14 @@
         function openGiftModal() {
             if (!posCart.length) return alert('Sepet boş.');
             $('m-gift-to').value = ''; $('m-gift-note').value = '';
+            const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
             $('gift-cart-summary').innerHTML = posCart.map(c => {
+                if (c.isCustom) {
+                    const uCost = (c.filGr || 0) * filAvg;
+                    return `<div class="flex justify-between text-sm py-1"><span>${c.qty}x ${esc(c.customName)} (Özel)</span><span>Maliyet: ${fmt(uCost * c.qty)}</span></div>`;
+                }
                 const m = state.models.find(x => x.id === c.mId);
-                return `<div class="flex justify-between text-sm py-1"><span>${c.qty}x ${esc(m.name)}</span><span>Maliyet: ${fmt(productCost(m) * c.qty)}</span></div>`;
+                return `<div class="flex justify-between text-sm py-1"><span>${c.qty}x ${esc(m ? m.name : '?')}</span><span>Maliyet: ${fmt(productCost(m) * c.qty)}</span></div>`;
             }).join('');
             openModal('modal-gift');
         }
@@ -1589,10 +2071,32 @@
         function submitGiftOrder() {
             const to = $('m-gift-to').value.trim();
             if (!to) return alert('Hediyenin verildiği kişi/kurumu yazın.');
+            const filAvg = state.filament.totalGr > 0 ? (state.filament.totalCost / state.filament.totalGr) : 0;
             const items = posCart.map(c => {
+                if (c.isCustom) {
+                    if (c.saveToArchive) upsertCustomArchive(c.customName, c.filGr, c.unitPrice, c.recipe);
+                    const usedFil = (c.filGr || 0) * c.qty;
+                    const usedFilCost = usedFil * filAvg;
+                    if (usedFil > 0) {
+                        state.filament.totalGr = Math.max(0, state.filament.totalGr - usedFil);
+                        state.filament.totalCost = Math.max(0, state.filament.totalCost - usedFilCost);
+                    }
+                    let accCost = 0;
+                    (c.recipe || []).forEach(r => {
+                        const acc = state.accessories.find(a => a.id === r.id);
+                        const need = (r.qty || 0) * c.qty;
+                        if (acc && need > 0) {
+                            const aAvg = acc.qty > 0 ? (acc.totalCost / acc.qty) : 0;
+                            acc.qty = Math.max(0, acc.qty - need);
+                            acc.totalCost = Math.max(0, acc.totalCost - (need * aAvg));
+                            accCost += need * aAvg;
+                        }
+                    });
+                    return { isCustom: true, name: c.customName, qty: c.qty, cost: usedFilCost + accCost };
+                }
                 const m = state.models.find(x => x.id === c.mId);
-                if ((m.ptype || 'uretilen') !== 'hizmet') m.stock = Math.max(0, (m.stock || 0) - c.qty);
-                return { mId: m.id, name: m.name, qty: c.qty, cost: productCost(m) * c.qty };
+                if (m && (m.ptype || 'uretilen') !== 'hizmet') m.stock = Math.max(0, (m.stock || 0) - c.qty);
+                return { mId: c.mId, name: m ? m.name : '?', qty: c.qty, cost: productCost(m) * c.qty };
             });
             state.giftLogs.push({ id: 'GFT' + Date.now(), date: new Date().toISOString(), to, note: $('m-gift-note').value.trim(), items, totalCost: items.reduce((s, i) => s + i.cost, 0) });
             posCart = [];
@@ -1610,14 +2114,10 @@
             $('eo-pay-status').value = o.paymentStatus === 'paid' ? 'paid' : 'pending';
             onEditOrderStatusChange();
 
-            editOrderItems = (o.items || []).map(it => ({
-                mId: it.mId,
-                qty: it.qty || 1,
-                unitPrice: it.unitPrice != null ? it.unitPrice : 0
-            }));
+            editOrderItems = (o.items || []).map(it => ({ ...it }));
 
             const prodSel = $('eo-add-prod');
-            prodSel.innerHTML = '<option value="">Listeye ürün ekle...</option>' +
+            prodSel.innerHTML = '<option value="">Listeye katalog ürünü ekle...</option>' +
                 [...state.models].sort((a, b) => a.name.localeCompare(b.name, 'tr'))
                 .map(m => `<option value="${m.id}">${esc(m.name)} (${(m.price||0).toFixed(2)} ₺ - Stok: ${m.stock || 0})</option>`).join('');
 
@@ -1633,16 +2133,18 @@
         function renderEditOrderItems() {
             let tot = 0;
             $('eo-items').innerHTML = editOrderItems.map((it, idx) => {
-                const m = state.models.find(x => x.id === it.mId);
+                const label = getOrderItemLabel(it);
                 const lineTot = (it.qty || 0) * (it.unitPrice || 0);
                 tot += lineTot;
                 return `
                 <div class="bg-white p-2.5 rounded border border-slate-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-                    <div class="font-semibold text-sm text-slate-800 flex-1 min-w-[140px] truncate">${esc(m ? m.name : 'Silinmiş Ürün')}</div>
+                    <div class="font-semibold text-sm text-slate-800 flex-1 min-w-[140px] truncate">
+                        ${it.isCustom ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded mr-1">ÖZEL</span>' : ''}${esc(label)}
+                    </div>
                     <div class="flex items-center gap-2">
                         <div>
                             <label class="block text-[10px] text-slate-400">Adet</label>
-                            <input type="number" min="1" value="${it.qty}" onchange="updateEditOrderItem(${idx}, 'qty', this.value)" class="w-16 border rounded p-1 text-center text-sm font-bold">
+                            <input type="number" min="1" value="${it.qty}" ${it.isCustom ? 'disabled title="Özel baskı adedi sabittir, fiyatı güncelleyebilirsiniz"' : ''} onchange="updateEditOrderItem(${idx}, 'qty', this.value)" class="w-16 border rounded p-1 text-center text-sm font-bold ${it.isCustom ? 'bg-slate-100 text-slate-500' : ''}">
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400">Birim Fiyat (₺)</label>
@@ -1676,12 +2178,9 @@
             if (!mId) return;
             const m = state.models.find(x => x.id === mId);
             if (!m) return;
-            const existing = editOrderItems.find(x => x.mId === mId);
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                editOrderItems.push({ mId, qty: 1, unitPrice: m.price || 0 });
-            }
+            const existing = editOrderItems.find(x => !x.isCustom && x.mId === mId);
+            if (existing) existing.qty += 1;
+            else editOrderItems.push({ mId, qty: 1, unitPrice: m.price || 0 });
             $('eo-add-prod').value = '';
             renderEditOrderItems();
         }
@@ -1692,29 +2191,27 @@
             if (!o) return;
             if (!editOrderItems.length) return alert('Siparişte en az 1 ürün bulunmalıdır.');
 
-            // 1. Yeni stok ihtiyacını hesapla ve eski stok iadesiyle karşılaştır
             const oldDeducted = o.deducted || {};
             const newNeeded = {};
             editOrderItems.forEach(it => {
+                if (it.isCustom) return;
                 const m = state.models.find(x => x.id === it.mId);
                 if (m && (m.ptype || 'uretilen') !== 'hizmet') {
                     newNeeded[it.mId] = (newNeeded[it.mId] || 0) + it.qty;
                 }
             });
 
-            // Stok yeterlilik kontrolü (Mevcut stok + eski siparişteki adet >= yeni adet)
             const stockErrors = [];
             Object.entries(newNeeded).forEach(([mId, reqQty]) => {
                 const m = state.models.find(x => x.id === mId);
                 if (!m) return;
                 const available = (m.stock || 0) + (oldDeducted[mId] || 0);
                 if (reqQty > available) {
-                    stockErrors.push(`${m.name}: Maksimum ${available} adet girilebilir (Mevcut + Sipariş stoğu).`);
+                    stockErrors.push(`${m.name}: Maksimum ${available} adet girilebilir.`);
                 }
             });
             if (stockErrors.length) return alert('Stok Yetersiz:\n• ' + stockErrors.join('\n• '));
 
-            // 2. Eski stok düşümlerini geri iade et, yenilerini düş
             Object.entries(oldDeducted).forEach(([mId, q]) => {
                 const m = state.models.find(x => x.id === mId);
                 if (m) m.stock = (m.stock || 0) + q;
@@ -1724,7 +2221,6 @@
                 if (m) m.stock = Math.max(0, (m.stock || 0) - q);
             });
 
-            // 3. Sipariş bilgilerini güncelle
             const newTotal = editOrderItems.reduce((s, it) => s + (it.qty * it.unitPrice), 0);
             const newStatus = $('eo-status').value;
             const newPayStatus = newStatus === 'delivered' ? $('eo-pay-status').value : 'pending';
@@ -1732,7 +2228,7 @@
 
             o.locId = $('eo-dealer').value || o.locId;
             o.date = new Date(dateVal + 'T12:00:00').toISOString();
-            o.items = editOrderItems.map(it => ({ mId: it.mId, qty: it.qty, unitPrice: it.unitPrice }));
+            o.items = editOrderItems.map(it => ({ ...it }));
             o.total = newTotal;
             o.deducted = newNeeded;
             o.status = newStatus;
@@ -1823,6 +2319,13 @@
             state.orders.forEach(o => {
                 if (o.status !== 'delivered') return;
                 (o.items || []).forEach(it => {
+                    if (it.isCustom) {
+                        const g = get('Özel 3D Baskı');
+                        g.produced += (it.qty || 0);
+                        g.sold += (it.qty || 0);
+                        g.ciro += (it.qty || 0) * (it.unitPrice || 0);
+                        return;
+                    }
                     const m = state.models.find(x => x.id === it.mId);
                     if (!m || (m.ptype || 'uretilen') === 'hizmet') return;
                     const g = get(m.category || 'Diğer');
@@ -1831,6 +2334,7 @@
             });
             (state.giftLogs || []).forEach(gl => {
                 (gl.items || []).forEach(it => {
+                    if (it.isCustom) { get('Özel 3D Baskı').gifted += (it.qty || 0); return; }
                     const m = state.models.find(x => x.id === it.mId);
                     if (!m || (m.ptype || 'uretilen') === 'hizmet') return;
                     get(m.category || 'Diğer').gifted += (it.qty || 0);
@@ -1849,6 +2353,7 @@
             renderDashboard();
             renderMaterials();
             renderProducts();
+            renderCustomDesigns();
             renderDealers();
             renderKanban();
             renderFinance();
@@ -1892,7 +2397,7 @@
             if (state.filament.totalGr < state.settings.lowFilament) alerts.push({ icon: 'ph-spinner-gap', txt: 'Filament stoğu azaldı: ' + fmtN(state.filament.totalGr) + ' gr', cls: 'bg-amber-50 border-amber-200 text-amber-800' });
             state.accessories.filter(a => a.qty < state.settings.lowAccessory).forEach(a => alerts.push({ icon: 'ph-link', txt: a.name + ' stoğu düşük: ' + a.qty + ' adet', cls: 'bg-amber-50 border-amber-200 text-amber-800' }));
             const zeroProd = state.models.filter(m => (m.ptype || 'uretilen') !== 'hizmet' && (m.stock || 0) <= 0);
-            if (zeroProd.length) alerts.push({ icon: 'ph-package', txt: zeroProd.length + ' üründe stok sıfırlandı', cls: 'bg-rose-50 border-rose-200 text-rose-800' });
+            if (zeroProd.length) alerts.push({ icon: 'ph-package', txt: zeroProd.length + ' standart üründe stok sıfırlandı', cls: 'bg-rose-50 border-rose-200 text-rose-800' });
             if (fin.alacak > 0) alerts.push({ icon: 'ph-handshake', txt: 'Tahsil edilecek alacak: ' + fmt(fin.alacak), cls: 'bg-purple-50 border-purple-200 text-purple-800' });
             if (!alerts.length) alerts.push({ icon: 'ph-check-circle', txt: 'Stoklar ve tahsilatlar dengede.', cls: 'bg-emerald-50 border-emerald-200 text-emerald-800' });
             $('dash-alerts').innerHTML = alerts.map(a => `<div class="flex items-start gap-2 p-2.5 rounded-lg border text-xs font-semibold ${a.cls}"><i class="ph-fill ${a.icon} text-sm mt-0.5"></i><span>${a.txt}</span></div>`).join('');
@@ -1963,6 +2468,7 @@
         }
 
         function renderProducts() {
+            $('cnt-std-prod').innerText = state.models.length;
             const groups = {};
             state.models.forEach(m => {
                 if ((m.ptype || 'uretilen') === 'hizmet') return;
@@ -1975,7 +2481,7 @@
                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
                     <div class="flex justify-between items-center mb-1"><span class="font-bold text-sm text-slate-700">${esc(c)}</span><span class="text-xs bg-sky-100 text-sky-700 px-2 py-0.5 rounded font-bold">${fmtN(g.stock)} adet</span></div>
                     <div class="flex justify-between text-xs text-slate-500"><span>Satış Değeri:</span><b class="text-emerald-700">${fmt(g.rev)}</b></div>
-                </div>`).join('') || '<p class="text-slate-400 text-sm col-span-full text-center py-2">Ürün eklenmedi.</p>';
+                </div>`).join('') || '<p class="text-slate-400 text-sm col-span-full text-center py-2">Standart ürün eklenmedi.</p>';
 
             const q = ($('inp-prod-search').value || '').toLowerCase().trim();
             const cat = $('inp-prod-cat-filter').value;
@@ -2009,7 +2515,42 @@
                         <button onclick="askConfirm('Ürün silinecek. Emin misiniz?', ()=>deleteProduct('${m.id}'))" class="bg-rose-100 hover:bg-rose-200 text-rose-700 py-1.5 px-2 rounded text-xs font-bold">Sil</button>
                     </div>
                 </div>`;
-            }).join('') || '<p class="text-center text-slate-400 text-sm py-8 col-span-full">Ürün bulunamadı.</p>';
+            }).join('') || '<p class="text-center text-slate-400 text-sm py-8 col-span-full">Standart ürün bulunamadı.</p>';
+        }
+
+        function renderCustomDesigns() {
+            $('cnt-cst-prod').innerText = state.customDesigns.length;
+            const q = ($('inp-prod-search').value || '').toLowerCase().trim();
+            const list = state.customDesigns.filter(d => !q || d.name.toLowerCase().includes(q) || (d.note || '').toLowerCase().includes(q))
+                .sort((a, b) => new Date(b.lastUsed || b.createdAt || 0) - new Date(a.lastUsed || a.createdAt || 0));
+
+            $('ui-custom-designs-grid').innerHTML = list.map(d => {
+                const cost = customDesignCost(d);
+                const accTxt = (d.recipe && d.recipe.length)
+                    ? ' + ' + d.recipe.map(r => `${r.qty}x ${r.name}`).join(', ')
+                    : '';
+                return `
+                <div class="bg-white rounded-xl shadow-sm border border-amber-200 p-4 flex flex-col">
+                    <div class="flex justify-between items-start mb-2 gap-2">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">${esc(d.name)}</h3>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Özel Tasarım · ${d.orderCount || 1} kez üretildi</span>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-bold border border-emerald-200">${(d.price||0).toFixed(2)} ₺</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-1"><b>Reçete:</b> ${d.filGr || 0} gr Filament${esc(accTxt)}</p>
+                    ${d.note ? `<p class="text-[11px] text-slate-400 italic mb-2">"${esc(d.note)}"</p>` : '<div class="mb-2"></div>'}
+                    <div class="mt-auto bg-slate-50 p-2 rounded flex justify-between text-xs">
+                        <span class="text-slate-500">Güncel Maliyet: <b>${cost.toFixed(2)} ₺</b></span>
+                        <span class="text-sky-600 font-bold">Tahmini Kâr: ${((d.price||0) - cost).toFixed(2)} ₺</span>
+                    </div>
+                    <div class="flex gap-2 mt-3 flex-wrap">
+                        <button onclick="orderFromCustomArchive('${d.id}')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2.5 rounded text-xs font-bold flex items-center gap-1"><i class="ph-bold ph-shopping-cart"></i> Siparişe Aktar</button>
+                        <button onclick="openCustomArchiveModal('${d.id}')" class="bg-blue-100 hover:bg-blue-200 text-blue-700 py-1.5 px-2 rounded text-xs font-bold">Düzenle</button>
+                        <button onclick="askConfirm('Bu özel tasarım arşivden silinecek (geçmiş siparişler etkilenmez). Emin misiniz?', ()=>deleteCustomArchive('${d.id}'))" class="bg-rose-100 hover:bg-rose-200 text-rose-700 py-1.5 px-2 rounded text-xs font-bold">Sil</button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-center text-slate-400 text-sm py-8 col-span-full">Henüz özel tasarım kaydı yok. POS ekranından "+ Özel Baskı / Tasarım" eklediğinizde buraya otomatik kaydedilir.</p>';
         }
 
         function renderDealers() {
@@ -2045,7 +2586,7 @@
             state.orders.forEach(o => {
                 if (o.status === 'delivered' && o.paymentStatus === 'paid') return;
                 const d = state.dealers.find(x => x.id === o.locId);
-                const itms = (o.items || []).map(i => { const m = state.models.find(x => x.id === i.mId); return `${i.qty}x ${m ? m.name : '?'}`; }).join(', ');
+                const itms = (o.items || []).map(i => `${i.qty}x ${getOrderItemLabel(i)}`).join(', ');
                 const card = `
                 <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
                     <div class="flex justify-between text-xs text-slate-500 mb-1"><span>${esc(d ? d.name : '?')}</span><span>${new Date(o.date).toLocaleDateString('tr-TR')}</span></div>
@@ -2129,12 +2670,30 @@
                 return `<tr><td class="p-2 font-medium">${esc(d.name)}</td><td class="p-2 text-center">${dOrds.length}</td><td class="p-2 text-right">${fmt(ciro)}</td><td class="p-2 text-right font-bold text-purple-700">${fmt(alacak)}</td></tr>`;
             }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Kayıt yok.</td></tr>';
 
-            $('ui-product-report').innerHTML = state.models.map(m => {
+            let customQty = 0, customCiro = 0, customCost = 0;
+            state.orders.forEach(o => {
+                if (o.status !== 'delivered') return;
+                (o.items || []).forEach(it => {
+                    if (it.isCustom) {
+                        customQty += (it.qty || 0);
+                        customCiro += (it.qty || 0) * (it.unitPrice || 0);
+                        customCost += (it.qty || 0) * (it.unitCost || 0);
+                    }
+                });
+            });
+
+            let prodRows = state.models.map(m => {
                 let qty = 0, ciro = 0;
-                state.orders.forEach(o => { if (o.status === 'delivered') (o.items || []).forEach(it => { if (it.mId === m.id) { qty += it.qty; ciro += it.qty * it.unitPrice; } }); });
+                state.orders.forEach(o => { if (o.status === 'delivered') (o.items || []).forEach(it => { if (!it.isCustom && it.mId === m.id) { qty += it.qty; ciro += it.qty * it.unitPrice; } }); });
                 const kar = ciro - (qty * productCost(m));
                 return `<tr><td class="p-2 font-medium">${esc(m.name)}</td><td class="p-2 text-center">${fmtN(qty)}</td><td class="p-2 text-right">${fmt(ciro)}</td><td class="p-2 text-right font-bold ${kar < 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmt(kar)}</td></tr>`;
-            }).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Kayıt yok.</td></tr>';
+            }).join('');
+
+            if (customQty > 0) {
+                const cKar = customCiro - customCost;
+                prodRows += `<tr class="bg-amber-50/50"><td class="p-2 font-medium text-amber-900">Özel 3D Baskı / Tasarım (Toplam)</td><td class="p-2 text-center">${fmtN(customQty)}</td><td class="p-2 text-right">${fmt(customCiro)}</td><td class="p-2 text-right font-bold ${cKar < 0 ? 'text-rose-600' : 'text-emerald-600'}">${fmt(cKar)}</td></tr>`;
+            }
+            $('ui-product-report').innerHTML = prodRows || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Kayıt yok.</td></tr>';
 
             $('ui-cat-stats').innerHTML = Object.entries(categoryStats()).map(([cat, s]) => `
                 <tr>
@@ -2208,7 +2767,7 @@
                 $('hist-thead').innerHTML = '<tr><th class="p-2">Tarih</th><th class="p-2">Müşteri</th><th class="p-2">Ürünler</th><th class="p-2 text-right">Tutar</th><th class="p-2">Durum</th><th class="p-2 text-center">İşlem</th></tr>';
                 $('hist-tbody').innerHTML = [...state.orders].reverse().map(o => {
                     const d = state.dealers.find(x => x.id === o.locId);
-                    const items = (o.items || []).map(i => { const m = state.models.find(x => x.id === i.mId); return i.qty + 'x ' + (m ? m.name : '?'); }).join(', ');
+                    const items = (o.items || []).map(i => i.qty + 'x ' + getOrderItemLabel(i)).join(', ');
                     const st = o.status === 'pending' ? 'Bekliyor' : (o.paymentStatus === 'paid' ? 'Teslim / Ödendi' : 'Teslim / Alacak');
                     return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2 font-medium">${esc(d ? d.name : '?')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold mr-1">Düzenle</button><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
                 }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Kayıt yok.</td></tr>';
@@ -2249,7 +2808,7 @@
             $('hist-title').innerText = 'Sipariş Geçmişi: ' + d.name;
             $('hist-thead').innerHTML = '<tr><th class="p-2">Tarih</th><th class="p-2">Ürünler</th><th class="p-2 text-right">Tutar</th><th class="p-2">Durum</th><th class="p-2 text-center">İşlem</th></tr>';
             $('hist-tbody').innerHTML = dOrds.map(o => {
-                const items = (o.items || []).map(i => { const m = state.models.find(x => x.id === i.mId); return i.qty + 'x ' + (m ? m.name : '?'); }).join(', ');
+                const items = (o.items || []).map(i => i.qty + 'x ' + getOrderItemLabel(i)).join(', ');
                 const st = o.status === 'pending' ? 'Bekliyor' : (o.paymentStatus === 'paid' ? 'Teslim / Ödendi' : 'Teslim / Alacak');
                 return `<tr><td class="p-2">${new Date(o.date).toLocaleDateString('tr-TR')}</td><td class="p-2">${esc(items)}</td><td class="p-2 text-right font-bold">${fmt(o.total)}</td><td class="p-2">${st}</td><td class="p-2 text-center"><button onclick="openEditOrderModal('${o.id}')" class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold mr-1">Düzenle</button><button onclick="deleteLog('sales','${o.id}')" class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">Sil</button></td></tr>`;
             }).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Sipariş yok.</td></tr>';
@@ -2259,8 +2818,18 @@
             if (type === 'sales') {
                 const o = state.orders.find(x => x.id === id);
                 if (!o) return;
-                askConfirm('Sipariş iptal edilecek ve ürün stokları geri eklenecek.', () => {
+                askConfirm('Sipariş iptal edilecek ve ürün/hammadde stokları geri eklenecek.', () => {
                     Object.entries(o.deducted || {}).forEach(([mId, qty]) => { const m = state.models.find(x => x.id === mId); if (m) m.stock = (m.stock || 0) + qty; });
+                    if (o.customDeducted) {
+                        if (o.customDeducted.filGr > 0) {
+                            state.filament.totalGr += o.customDeducted.filGr;
+                            state.filament.totalCost += (o.customDeducted.filCost || 0);
+                        }
+                        (o.customDeducted.acc || []).forEach(u => {
+                            const acc = state.accessories.find(a => a.id === u.id);
+                            if (acc) { acc.qty += u.qty; acc.totalCost += (u.cost || 0); }
+                        });
+                    }
                     state.orders = state.orders.filter(x => x.id !== id);
                     saveState(); renderAll();
                 });
